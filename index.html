@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#0c0d10">
+<title>TAPEC · Identificación NFC</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--panel:#14161a;--paper:#191b20;--edge:#292c32;--text:#f5f5f5;--muted:#a2a5ae;--accent:#f34d67;--red:#b91e3e;--accentbg:#351a23;--soft:#d3d4db;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 700px 420px at 50% -150px,#2b1820 0%,transparent 72%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}a{color:var(--soft);text-decoration:none}a:hover{text-decoration:underline}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.skip{position:absolute;left:16px;top:-100px;z-index:5;padding:10px;background:#fff;color:#111}.skip:focus{top:10px}
+.site-header{border-bottom:1px solid var(--edge)}.head-inner{max-width:1120px;margin:auto;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:18px}.logo{width:150px;height:auto;display:block}.brand-text{font-size:12px;color:var(--muted);border-left:1px solid var(--edge);padding-left:18px}.demo-label{font-size:11px;letter-spacing:.06em;background:#20191f;color:#f5b5c1;border:1px solid #48232e;border-radius:99px;padding:5px 10px;white-space:nowrap}
+main{max-width:1120px;padding:44px 28px 40px;margin:auto}.eyebrow{color:var(--accent);font-size:11px;font-weight:750;letter-spacing:.15em;text-transform:uppercase;margin:0 0 8px}.intro{max-width:650px;margin:0 0 30px}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4.5vw,50px);letter-spacing:-.045em;line-height:1.1;font-weight:740;margin-bottom:13px}h2{font-size:19px;letter-spacing:-.02em}h3{font-size:14px}.muted{color:var(--muted)}.intro>p:last-child{max-width:590px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:start}.surface{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);padding:25px}.panel-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:17px;border-bottom:1px solid var(--edge);margin-bottom:22px}.helper{font-size:12px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}.field{min-width:0}.full{grid-column:1/-1}.field label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:650;color:#e7e7ea;margin-bottom:6px}.optional{font-size:11px;color:var(--muted);font-weight:400}
+input,select,textarea{background:#0f1115;border:1px solid #353841;border-radius:10px;color:var(--text);width:100%;padding:12px 13px;outline:none;min-height:47px}textarea{resize:vertical;min-height:88px}input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #f34d6720}input::placeholder,textarea::placeholder{color:#747781}select{appearance:auto}
+details.extra{margin:20px 0 0;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:14px 0}details summary{font-weight:650;cursor:pointer;color:#d7d7dd}details .form-grid{padding-top:14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}.btn{border:1px solid #42454d;border-radius:11px;min-height:44px;padding:10px 17px;font-size:13px;font-weight:700;background:#202229;color:var(--text);transition:background .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{background:#2c2e35;text-decoration:none}.primary{background:var(--red);border-color:var(--red);color:#fff}.primary:hover{background:#ce294b}.ghost{background:transparent}.btn:disabled{opacity:.5;cursor:not-allowed}
+.form-status,.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:0}.notice{display:flex;gap:11px;background:#201a20;border:1px solid #402b35;padding:12px 13px;border-radius:12px;color:#c8b7bf;font-size:12px;margin-top:20px}.notice strong{color:#f0c7d1}.notice .warning-icon{flex:none;color:var(--accent);font-weight:750;font-size:16px}
+.aside{display:grid;gap:15px}.aside-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px}.aside-top h2{font-size:15px}.live-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.live-dot::before{content:"";width:6px;height:6px;background:var(--accent);border-radius:50%}
+.card{padding:0;border:1px solid #36343c;border-radius:23px;overflow:hidden;background:var(--panel);box-shadow:0 22px 48px #0004}.profile-head{position:relative;padding:28px 26px 25px;background:linear-gradient(125deg,#28151d 0%,#17191e 65%);border-bottom:1px solid var(--edge);isolation:isolate}.profile-head::after{content:"";position:absolute;right:-58px;top:-92px;width:260px;height:260px;border-radius:50%;border:1px solid #e44d6340;box-shadow:0 0 0 21px #e44d6309,0 0 0 45px #e44d6307;z-index:-1}
+.profile-label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e9a7b3;text-transform:uppercase;font-size:10px;font-weight:750;letter-spacing:.12em;margin-bottom:24px}.chip{display:flex;gap:4px;align-items:center;color:#df6b80;font-size:10px;letter-spacing:.06em}.chip i{width:4px;height:12px;border-radius:4px;background:currentColor;display:block;transform:skew(-11deg)}.chip i:nth-child(2){height:17px}.chip i:nth-child(3){height:23px}
+.profile-id{display:flex;align-items:center;gap:15px}.avatar{width:64px;height:64px;flex:0 0 64px;border-radius:18px;display:grid;place-items:center;font-size:24px;letter-spacing:-.05em;font-weight:750;background:#3c202b;color:#ff97ad;border:1px solid #733348}.profile-name{font-size:clamp(25px,4vw,35px);font-weight:740;line-height:1.15;letter-spacing:-.035em;overflow-wrap:anywhere}.profile-sub{color:#b7a9b0;font-size:12px;margin-top:5px}
+.profile-body{display:grid;gap:13px;padding:22px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats:empty{display:none}.stats:has(.stat:only-child){grid-template-columns:1fr}.stat{border:1px solid var(--edge);border-radius:14px;padding:14px 16px;background:#1c1e23;min-width:0}.stat.blood{border-color:#733145;background:#2c1922}.stat-label{font-size:11px;font-weight:600;color:#a9abb4;display:block;margin-bottom:5px}.blood .stat-label{color:#e4a7b7}.stat-value{font-weight:750;font-size:26px;line-height:1.2;letter-spacing:-.035em;overflow-wrap:anywhere}.blood .stat-value{color:#ff9bac}.stat-unit{font-size:14px;font-weight:500;color:var(--muted);margin-left:3px}
+.info{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:14px 15px;border-radius:14px;border:1px solid var(--edge);background:#191b20}.info.med{background:#24181e;border-color:#51303c}.info-symbol{width:36px;height:36px;border:1px solid #41444c;flex:none;border-radius:10px;display:grid;place-items:center;font-size:19px;color:#d3d4da;font-weight:710;line-height:1}.med .info-symbol{color:#ff9bac;border-color:#733145;background:#341c26}.info-text{min-width:0;flex:1}.info-label{font-size:11px;color:var(--muted);font-weight:650;margin:0 0 4px}.med .info-label{color:#e6abb7}.info-value{font-size:15px;color:#e9e9ed;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font-weight:500}.info-value a{color:#ffc1cd;text-decoration:underline;text-underline-offset:3px}.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:3px}.meta-pill{font-size:11px;color:#c0c0c8;border:1px solid #34363e;padding:6px 11px;border-radius:9px;overflow-wrap:anywhere;max-width:100%;background:#17191d}.meta-pill strong{color:#eee;font-weight:650}.empty-card{color:#9d9fa9;font-size:13px;padding:12px 3px;text-align:center}.card-footer{padding:13px 22px;border-top:1px solid var(--edge);font-size:11px;color:#a2a5ae;display:flex;gap:8px;align-items:center;line-height:1.45}.card-footer::before{content:"";width:6px;height:6px;border-radius:50%;background:#e4a46e;flex:none}
+.result{background:var(--panel);border-radius:15px;border:1px solid var(--edge);padding:18px}.result h3{margin-bottom:9px}.result textarea{min-height:76px;line-height:1.5;font:12px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.result .actions{margin-top:11px}.byte-info{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+.how{font-size:12px;color:var(--muted);padding:0 3px}.how summary{font-size:13px}.how ol{padding-left:18px}.how li{padding:4px 0}
+.viewer-shell{max-width:650px;margin:0 auto}.viewer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}.viewer-top h1{font-size:16px;letter-spacing:0;font-weight:700;margin:0}.viewer-top .eyebrow{margin:0}.viewer-shell .profile-head{padding:33px 31px 32px}.viewer-shell .profile-name{font-size:clamp(31px,6vw,46px)}.viewer-shell .profile-body{padding:24px;gap:14px}.viewer-shell .avatar{width:76px;height:76px;flex-basis:76px;font-size:28px}.viewer-shell .stat-value{font-size:34px}.viewer-shell .stat{padding:18px}.viewer-shell .info{padding:17px}.viewer-shell .info-symbol{width:42px;height:42px}.viewer-shell .info-value{font-size:16px}.viewer-explain{padding:20px 0 0}.viewer-explain p{font-size:13px;color:var(--muted);margin:7px 0 15px}.viewer-explain .actions{margin-top:0}.error-state{padding:26px;background:#21191f;border:1px solid #55303d;border-radius:16px}.error-state h2{margin-bottom:8px}.error-state p{color:#c7afb9;overflow-wrap:anywhere}
+.site-footer{max-width:1120px;margin:0 auto;padding:0 28px 22px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--edge);padding-top:19px;font-size:12px;color:var(--muted)}.footer-actions{display:flex;flex-wrap:wrap;gap:15px}.text-button{background:none;border:0;color:#c8c8d0;cursor:pointer;padding:0;font:inherit}.text-button:hover{text-decoration:underline}.footer-tag{letter-spacing:.09em;font-size:10px}
+dialog{max-width:530px;width:calc(100% - 40px);border:1px solid #3e4149;border-radius:20px;padding:24px;background:#191b20;color:var(--text);box-shadow:0 20px 100px #000a}dialog::backdrop{background:#050609bb}dialog h2{margin-bottom:15px}dialog p{color:#d0d0d6;margin-bottom:13px;font-size:14px}dialog .actions{justify-content:flex-end}
+[hidden]{display:none!important}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.aside{margin-top:8px}.brand-text{display:none}.head-inner{padding:20px}.logo{width:132px}main{padding:30px 18px 30px}.site-footer{padding:0 18px 20px}.surface{padding:20px}.intro{margin-bottom:23px}.profile-head{padding:24px 20px}.profile-body{padding:18px}.viewer-shell .profile-head{padding:26px 20px}.viewer-shell .profile-body{padding:17px}.viewer-shell .avatar{width:62px;height:62px;flex-basis:62px;font-size:23px}.viewer-shell .stat{padding:15px}.viewer-shell .stat-value{font-size:29px}}
+@media(max-width:390px){.form-grid{grid-template-columns:1fr}.surface{padding:16px}.panel-heading{align-items:start;flex-direction:column;gap:3px}.actions .btn{flex:1}.footer-inner{align-items:flex-start;flex-direction:column}.demo-label{font-size:10px}.logo{width:117px}.viewer-shell .profile-head{padding:23px 17px}.viewer-shell .profile-body{padding:14px}.stats{gap:8px}.viewer-shell .stat{padding:12px}.profile-id{gap:12px}.viewer-shell .info{padding:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="#app" class="skip" id="skip">Saltar al contenido</a>
+<header class="site-header">
+  <div class="head-inner">
+    <div class="brand">
+      <!-- Logotipo TAPEC proporcionado por la página de referencia; integrado como recurso local. -->
+      <svg class="logo" viewBox="0 0 803 101" role="img" aria-label="TAPEC" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" fill-rule="evenodd" d="M522.12 87.88 L522.12 96.38 L522.38 97.00 L523.38 97.62 L608.88 97.75 L616.12 97.62 L617.00 97.25 L617.50 96.38 L617.38 88.00 L616.25 86.88 L523.38 86.75 L522.75 87.00Z M522.00 46.50 L522.12 54.38 L522.75 55.12 L523.88 55.50 L615.62 55.50 L616.62 55.25 L617.25 54.62 L617.50 53.62 L617.38 45.62 L616.75 44.88 L615.50 44.50 L526.75 44.50 L523.12 44.75 L522.25 45.50Z M696.75 12.50 L694.00 16.25 L691.62 20.62 L690.12 25.00 L689.12 30.25 L688.75 34.12 L688.75 65.75 L689.88 74.25 L692.00 80.50 L692.88 82.25 L696.12 87.00 L700.25 91.00 L703.75 93.50 L706.50 94.88 L710.38 96.38 L715.00 97.50 L729.62 97.75 L775.75 97.75 L780.38 97.12 L785.25 95.62 L790.88 92.38 L794.75 88.75 L797.00 85.50 L798.88 81.75 L799.88 78.75 L799.62 77.75 L799.12 77.38 L790.12 77.25 L789.25 77.50 L788.25 78.25 L786.00 81.50 L782.50 84.25 L777.88 86.12 L773.62 86.75 L719.75 86.75 L714.50 85.88 L712.00 85.00 L708.12 82.75 L703.88 78.12 L702.00 74.50 L700.88 71.12 L700.00 65.38 L700.00 34.88 L700.50 30.12 L702.00 25.75 L704.00 22.00 L707.25 18.50 L709.75 16.62 L714.38 14.38 L720.38 13.25 L772.62 13.25 L777.25 13.88 L780.12 14.75 L783.50 16.38 L786.50 19.12 L788.25 21.75 L789.50 22.88 L790.50 23.12 L798.88 23.00 L799.75 22.38 L799.88 21.25 L798.75 17.75 L796.25 13.12 L794.88 11.38 L792.00 8.62 L788.00 5.88 L785.88 4.75 L782.38 3.50 L777.75 2.50 L718.25 2.38 L712.25 3.25 L709.12 4.25 L705.12 6.00 L700.62 8.88Z M522.12 3.62 L522.12 12.12 L522.75 13.00 L523.75 13.38 L616.38 13.25 L617.12 12.88 L617.50 12.25 L617.50 3.75 L617.25 3.12 L616.62 2.62 L615.25 2.38 L523.62 2.50 L522.62 2.88Z M347.25 96.88 L348.25 97.62 L356.88 97.75 L357.75 97.12 L358.00 96.50 L358.00 62.50 L358.25 61.38 L359.12 60.62 L425.88 60.50 L429.00 60.00 L434.12 58.62 L437.75 56.88 L441.38 54.38 L444.75 50.75 L447.75 45.38 L449.62 40.12 L450.12 34.88 L450.12 28.12 L449.25 22.00 L448.50 19.62 L445.88 14.00 L443.25 10.50 L440.38 8.00 L435.38 5.00 L430.50 3.38 L426.25 2.50 L355.00 2.38 L348.38 2.50 L347.50 2.88 L347.00 4.12 L347.00 11.75 L347.25 12.62 L348.25 13.25 L423.00 13.25 L425.38 13.50 L428.75 14.50 L431.62 15.88 L433.38 17.12 L435.38 19.12 L437.50 22.25 L439.12 27.62 L439.12 34.88 L438.62 37.75 L437.88 40.00 L436.62 42.38 L434.38 45.25 L430.25 48.12 L425.50 49.62 L348.12 50.00 L347.62 50.25 L347.12 51.12 L347.00 96.00Z M150.25 96.25 L150.38 97.25 L151.75 97.75 L161.38 97.62 L162.88 96.50 L166.62 89.75 L180.00 67.88 L183.38 61.75 L190.88 49.62 L193.75 44.38 L206.62 23.25 L209.62 17.88 L212.00 14.38 L213.25 13.88 L214.50 15.00 L224.38 31.88 L233.50 46.62 L237.12 53.25 L241.88 60.88 L245.75 67.88 L249.75 74.12 L253.25 80.62 L258.38 88.75 L262.88 96.62 L263.75 97.38 L264.75 97.62 L274.62 97.62 L275.50 96.88 L275.38 96.12 L273.00 91.88 L269.75 86.75 L257.25 65.00 L253.25 58.88 L246.25 46.62 L239.38 35.50 L230.88 20.88 L226.88 14.62 L220.62 3.75 L219.50 2.62 L218.38 2.38 L206.88 2.38 L205.38 3.25 L199.00 14.25 L194.38 21.50 L187.88 33.12 L183.38 40.12 L177.88 49.75 L167.50 66.75 L163.62 73.75 L157.00 84.38Z M2.75 2.88 L2.25 4.00 L2.25 11.75 L2.62 12.75 L3.50 13.25 L46.75 13.25 L48.12 14.00 L48.38 14.62 L48.50 96.25 L49.12 97.38 L50.62 97.75 L57.88 97.75 L58.75 97.50 L59.50 96.25 L59.62 14.25 L60.12 13.62 L61.00 13.25 L104.38 13.25 L105.38 12.88 L106.00 11.62 L106.12 4.12 L105.75 3.00 L104.75 2.50 L18.75 2.38 L3.62 2.50Z"/></svg>
+      <span class="brand-text">Identificación NFC</span>
+    </div>
+    <span class="demo-label">Demostración técnica</span>
+  </div>
+</header>
+<main id="app" tabindex="-1">
+  <section id="config">
+    <div class="intro">
+      <p class="eyebrow">Personalización voluntaria</p>
+      <h1>Tu pulsera, tu información.</h1>
+      <p class="muted">Selecciona qué deseas mostrar al escanear una pulsera NFC. La ficha se crea en este navegador y se transporta dentro de su propia dirección web.</p>
+    </div>
+    <div class="layout">
+      <div class="surface">
+        <div class="panel-heading"><h2>Datos de la ficha</h2><span class="helper">Todos los campos son opcionales</span></div>
+        <form id="form" autocomplete="off">
+          <div class="form-grid">
+            <div class="field full"><label for="nombre">Nombre o alias <span class="optional">Opcional</span></label><input id="nombre" name="nombre" maxlength="70" placeholder="Ej. Alex Demo"></div>
+            <div class="field"><label for="nacimiento">Fecha de nacimiento <span class="optional">Opcional</span></label><input id="nacimiento" name="nacimiento" type="date" min="0001-01-01" aria-describedby="nacimiento-ayuda"><p id="nacimiento-ayuda" class="helper" style="margin-top:5px">La ficha muestra solo la edad calculada, pero la fecha queda en el enlace.</p></div>
+            <div class="field"><label for="grupo">Grupo sanguíneo <span class="optional">Opcional</span></label><select id="grupo" name="grupo"><option value="">No indicar</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="field full"><label for="alergias">Alergias declaradas <span class="optional">Opcional</span></label><input id="alergias" name="alergias" maxlength="120" placeholder="Solo para pruebas con datos ficticios"></div>
+            <div class="field full"><label for="notas">Notas <span class="optional">Opcional</span></label><textarea id="notas" name="notas" maxlength="160" placeholder="Información adicional que decidas incluir"></textarea></div>
+            <div class="field full"><label for="red">Red social <span class="optional">Opcional</span></label><input id="red" name="red" maxlength="120" placeholder="Ej. @perfil-demo o enlace HTTPS"><p class="helper" style="margin-top:5px">Se muestra como texto; si es un enlace HTTPS válido, se puede abrir voluntariamente.</p></div>
+          </div>
+          <details class="extra">
+            <summary>Identificadores adicionales</summary>
+            <div class="form-grid">
+              <div class="field"><label for="codigo">Código de referencia <span class="optional">Opcional</span></label><input id="codigo" name="codigo" maxlength="40" placeholder="Ej. DEMO-01"></div>
+              <div class="field"><label for="pulsera">N.º de pulsera <span class="optional">Opcional</span></label><input id="pulsera" name="pulsera" maxlength="25" placeholder="Ej. 01"></div>
+            </div>
+          </details>
+          <div class="notice"><span class="warning-icon" aria-hidden="true">!</span><div><strong>Usa exclusivamente datos ficticios.</strong> El enlace no está cifrado ni autenticado. Quien lo obtenga puede leer y modificar su contenido.</div></div>
+          <div class="actions"><button type="submit" class="btn primary">Generar enlace NFC <span aria-hidden="true">↗</span></button><button type="button" class="btn" id="example">Cargar ejemplo</button><button type="button" class="btn ghost" id="clear">Limpiar</button></div>
+          <p id="form-status" class="form-status" role="status"></p>
+        </form>
+      </div>
+      <aside class="aside">
+        <div class="aside-top"><h2>Vista previa de la ficha</h2><span class="live-dot">En directo</span></div>
+        <div id="preview-card" aria-label="Vista previa"></div>
+        <div id="result" class="result" hidden>
+          <h3>Enlace listo para la pulsera</h3>
+          <textarea id="generated" readonly aria-label="Enlace personalizado"></textarea>
+          <p class="byte-info" id="length"></p>
+          <div class="actions"><button id="copy" type="button" class="btn primary">Copiar enlace</button><button id="open" type="button" class="btn">Abrir ficha</button></div>
+          <p class="status" id="copy-status" role="status"></p>
+        </div>
+        <details class="how">
+          <summary>Cómo utilizar la demo</summary>
+          <ol><li>Completa únicamente los campos ficticios que quieras mostrar.</li><li>Genera el enlace, cópialo y ábrelo para comprobar su lectura.</li><li>La grabación de ese enlace en una etiqueta NFC se realiza mediante una herramienta externa compatible.</li><li>Para modificar o quitar la información de la pulsera, sustituye o borra la URL de su memoria. Esto no invalida copias anteriores del enlace.</li></ol>
+        </details>
+      </aside>
+    </div>
+  </section>
+  <section id="viewer" class="viewer-shell" hidden>
+    <div class="viewer-top"><h1>Identificación NFC</h1><p class="eyebrow">Ficha personal</p></div>
+    <div id="viewer-card"></div>
+    <div class="error-state" id="viewer-error" hidden>
+      <h2 id="error-title"></h2>
+      <p id="error-text"></p>
+    </div>
+    <div class="viewer-explain">
+      <h2>¿Quieres actualizar la ficha?</h2>
+      <p>La información proviene del enlace que estás visualizando. Puedes crear una copia modificada localmente y grabar la nueva URL en la pulsera; las copias anteriores no se revocan automáticamente.</p>
+      <div class="actions"><button type="button" id="edit" class="btn primary">Editar copia local</button><button type="button" id="back" class="btn ghost">Volver al configurador</button></div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><nav class="footer-actions" aria-label="Información de la demostración"><button class="text-button" id="privacy-btn">Privacidad de la demo</button><button class="text-button" id="terms-btn">Condiciones de la demo</button></nav><span class="footer-tag">TAPEC · PRUEBA DE CONCEPTO</span></div></footer>
+<dialog id="legal-dialog" aria-labelledby="legal-title">
+  <h2 id="legal-title"></h2>
+  <div id="legal-body"></div>
+  <form method="dialog" class="actions"><button class="btn" type="submit">Cerrar</button></form>
+</dialog>
+<noscript>Esta demostración necesita JavaScript habilitado.</noscript>
+<script>
+"use strict";
+// Arquitectura de la demo: todos los datos incluidos viven exclusivamente en el fragmento URL.
+// No se hacen peticiones de API, ni se usan cookies, Local Storage, IndexedDB o base de datos.
+const $ = id => document.getElementById(id);
+const form = $("form");
+const keys = ["nombre","nacimiento","edad","grupo","alergias","notas","red","codigo","pulsera"];
+// "edad" es un campo heredado de enlaces antiguos: el configurador nuevo usa nacimiento.
+const formKeys = keys.filter(key => key !== "edad");
+const limits = {nombre:70,nacimiento:10,edad:3,grupo:3,alergias:120,notas:160,red:120,codigo:40,pulsera:25};
+const bloodTypes = new Set(["A+","A-","B+","B-","AB+","AB-","O+","O-"]);
+// Edad civil en años cumplidos, usando el calendario y la zona horaria local.
+// No se usa new Date("AAAA-MM-DD"), porque interpretaría esa fecha como UTC.
+function localDateKey(date = new Date()) {
+  return String(date.getFullYear()).padStart(4,"0")+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+}
+function birthParts(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ""));
+  if(!match) return null;
+  const [year,month,day] = match.slice(1).map(Number);
+  if(year < 1 || month < 1 || month > 12 || day < 1) return null;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  return day <= days[month-1] ? {year,month,day} : null;
+}
+function calculateAge(value,today = new Date()) {
+  const birth = birthParts(value);
+  if(!birth || value > localDateKey(today)) return null;
+  let years = today.getFullYear()-birth.year;
+  const month = today.getMonth()+1;
+  if(month < birth.month || (month === birth.month && today.getDate() < birth.day)) years--;
+  return years >= 0 ? years : null;
+}
+const clean = (key,value) => {
+  const s = String(value ?? "").trim();
+  if (key === "grupo") return bloodTypes.has(s.toUpperCase()) ? s.toUpperCase() : "";
+  if (key === "nacimiento") return calculateAge(s) !== null ? s : "";
+  if (key === "edad") return /^\d{1,3}$/.test(s) && Number(s)<=120 ? String(Number(s)) : "";
+  return s.slice(0,limits[key]);
+};
+function normalize(get) {
+  const legacy = {nombre:["alias"],notas:["nota"],red:["social","red_social"],codigo:["banner"]};
+  const data = {};
+  for (const key of keys) {
+    let value = get(key);
+    if (value == null) for (const old of (legacy[key] || [])) {
+      value = get(old);
+      if (value != null) break;
+    }
+    const final = clean(key,value);
+    if (final !== "") data[key] = final;
+  }
+  // Si existe fecha válida, la edad fija queda descartada: nunca prevalece sobre el cálculo.
+  if (data.nacimiento) delete data.edad;
+  // No se conserva ni presenta el antiguo campo "contacto", ni campos desconocidos.
+  return data;
+}
+function parseFragment(hash) {
+  const raw = String(hash || "").replace(/^#/,"");
+  if (!raw || raw === "configurar" || raw === "app") return {kind:"config",data:{}};
+  if (!raw.includes("=")) return {kind:"identifier",data:{}};
+  const params = new URLSearchParams(raw);
+  const v = params.get("v");
+  if (v !== null && v !== "1" && v !== "2") return {kind:"version",data:{}};
+  const data = normalize(key => params.get(key));
+  return Object.keys(data).length ? {kind:"profile",data} : {kind:"empty",data:{}};
+}
+function baseURL() {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.search = "";
+  return url;
+}
+function makeLink(data) {
+  const normalized = normalize(key => data[key]);
+  if (!Object.keys(normalized).length) return "";
+  const params = new URLSearchParams({v:"2"});
+  for (const key of keys) if (Object.hasOwn(normalized,key)) params.append(key,normalized[key]);
+  const url = baseURL();
+  url.hash = params.toString();
+  return url.href;
+}
+function formData() {
+  const values = new FormData(form);
+  return normalize(key=>values.get(key));
+}
+function make(tag,cls,text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function initials(name) {
+  return name ? name.trim().split(/\s+/u).slice(0,2).map(word=>Array.from(word)[0] || "").join("").toUpperCase() : "ID";
+}
+function safeSocialURL(value) {
+  if (!/^https:\/\//i.test(value)) return null;
+  try {
+    const u = new URL(value);
+    if (u.protocol === "https:" && u.hostname && !u.username && !u.password) return u;
+  } catch {}
+  return null;
+}
+function stat(label,value,cls,unit) {
+  const box=make("div","stat "+(cls||""));
+  box.append(make("span","stat-label",label));
+  const val=make("div","stat-value",value);
+  if (unit) val.append(make("span","stat-unit",unit));
+  box.append(val);
+  return box;
+}
+function info(symbol,label,value,kind,makeSocialLink) {
+  const box=make("div","info "+(kind||""));
+  const icon=make("span","info-symbol",symbol);icon.setAttribute("aria-hidden","true");
+  const area=make("div","info-text");
+  area.append(make("p","info-label",label));
+  const line=make("div","info-value");
+  const u=makeSocialLink ? safeSocialURL(value) : null;
+  if (u) {
+    const a=make("a","",value);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";line.append(a);
+  } else line.textContent=value;
+  area.append(line);box.append(icon,area);return box;
+}
+function meta(label,val) {
+  const p=make("div","meta-pill",label+" · ");
+  p.append(make("strong","",val));
+  return p;
+}
+function renderCard(container,data,isPreview) {
+  const card=make("article","card");
+  const header=make("div","profile-head");
+  const top=make("div","profile-label");
+  top.append(make("span","", "Identificación NFC"));
+  const chip=make("span","chip");chip.setAttribute("aria-label","NFC");
+  chip.append(make("i"),make("i"),make("i"));
+  top.append(chip);
+  const idrow=make("div","profile-id");
+  const avatar=make("div","avatar",initials(data.nombre));avatar.setAttribute("aria-hidden","true");
+  const idtext=make("div");
+  idtext.append(make(isPreview?"p":"h2","profile-name",data.nombre || (isPreview?"Tu nombre o alias":"Sin nombre indicado")));
+  idtext.append(make("p","profile-sub","Ficha de información voluntaria"));
+  idrow.append(avatar,idtext);header.append(top,idrow);
+  const body=make("div","profile-body");
+  const stats=make("div","stats");
+  if (data.grupo) stats.append(stat("Grupo sanguíneo declarado",data.grupo,"blood"));
+  const age = data.nacimiento ? calculateAge(data.nacimiento) : null;
+  if (age !== null) stats.append(stat("Edad calculada",String(age),"",age===1?"año":"años"));
+  else if (Object.hasOwn(data,"edad")) stats.append(stat("Edad declarada",data.edad,"",data.edad==="1"?"año":"años"));
+  if(stats.children.length) body.append(stats);
+  if(data.alergias) body.append(info("!","Alergias declaradas",data.alergias,"med"));
+  if(data.notas) body.append(info("≡","Notas",data.notas));
+  if(data.red) body.append(info("@","Red social",data.red,"",!isPreview));
+  const row=make("div","meta-row");
+  if(data.codigo) row.append(meta("Referencia",data.codigo));
+  if(data.pulsera) row.append(meta("Pulsera",data.pulsera));
+  if(row.children.length) body.append(row);
+  if(!body.children.length) body.append(make("p","empty-card",isPreview?"Los campos que completes aparecerán aquí.":"No se han indicado otros datos."));
+  const foot=make("div","card-footer","Información declarada y no verificada. Demo sin uso clínico.");
+  card.append(header,body,foot);container.replaceChildren(card);
+}
+function updatePreview() { renderCard($("preview-card"),formData(),true); }
+function resetResult() {
+  $("result").hidden=true;$("generated").value="";$("length").textContent="";
+  $("copy-status").textContent="";$("form-status").textContent="";
+}
+function clearConfig() { form.reset();resetResult();updatePreview(); }
+let current={kind:"config",data:{}};
+function renderApp() {
+  current=parseFragment(window.location.hash);
+  const isConfig=current.kind==="config";
+  $("config").hidden=!isConfig;$("viewer").hidden=isConfig;
+  if(isConfig) { updatePreview();return; }
+  clearConfig();
+  $("viewer-card").hidden=current.kind!=="profile";
+  $("viewer-error").hidden=current.kind==="profile";
+  $("edit").hidden=current.kind!=="profile";
+  if(current.kind==="profile"){renderCard($("viewer-card"),current.data,false);}
+  else {
+    $("viewer-card").replaceChildren();
+    const errors={
+      identifier:["Identificador sin información","El fragmento solo contiene un código. Esta página no dispone de una base de datos para recuperar un perfil asociado. Usa el configurador para generar un enlace que contenga los datos."],
+      version:["Formato no compatible","El enlace indica una versión que esta demo no interpreta."],
+      empty:["Ficha sin contenido","El enlace no contiene campos admitidos con información. Puedes volver al configurador."]
+    };
+    const [title,message]=errors[current.kind];
+    $("error-title").textContent=title;$("error-text").textContent=message;
+  }
+  window.scrollTo(0,0);
+}
+function enterConfig(data) {
+  history.replaceState(null,"",baseURL().href);
+  clearConfig();
+  if(data) {
+    for(const key of formKeys) $(key).value = data[key] ?? "";
+    if(data.codigo || data.pulsera) document.querySelector("details.extra").open=true;
+  }
+  renderApp();
+  if(data && !data.nacimiento && Object.hasOwn(data,"edad")) $("form-status").textContent="Este enlace anterior tenía una edad fija. Introduce una fecha de nacimiento para conservar la edad con cálculo automático.";
+  window.scrollTo(0,0);
+}
+form.addEventListener("input",()=>{resetResult();updatePreview();});
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const url=makeLink(formData());
+  resetResult();
+  if(!url){$("form-status").textContent="No has añadido información. Puedes conservar la pulsera sin personalizar.";return;}
+  $("generated").value=url;
+  $("length").textContent=new TextEncoder().encode(url).length+" bytes de URL UTF-8. No incluye la sobrecarga ni la codificación NDEF de la etiqueta.";
+  $("result").hidden=false;
+  $("form-status").textContent="Enlace generado localmente.";
+  if(window.matchMedia("(max-width:790px)").matches) $("result").scrollIntoView({block:"nearest",behavior:"smooth"});
+});
+$("example").addEventListener("click",()=>{
+  clearConfig();
+  // Datos completamente ficticios; no corresponden al perfil de la web de referencia.
+  for(const [key,value] of Object.entries({nombre:"Alex Demo",nacimiento:"2001-05-20",grupo:"A+",alergias:"Alergia simulada (ejemplo)",notas:"Contenido de prueba para validar la lectura de una pulsera NFC.",red:"@perfil-demo",pulsera:"DEMO-01"})) $(key).value=value;
+  updatePreview();form.requestSubmit();
+});
+$("clear").addEventListener("click",clearConfig);
+$("copy").addEventListener("click",async()=>{
+  try {await navigator.clipboard.writeText($("generated").value);$("copy-status").textContent="Enlace copiado. Puede permanecer en el portapapeles.";}
+  catch {$("generated").focus();$("generated").select();$("copy-status").textContent="Enlace seleccionado. Cópialo manualmente.";}
+});
+$("open").addEventListener("click",()=>{
+  const url=$("generated").value;
+  if(url) window.location.hash=new URL(url).hash;
+});
+$("back").addEventListener("click",()=>enterConfig(null));
+$("edit").addEventListener("click",()=>enterConfig({...current.data}));
+$("skip").addEventListener("click",e=>{e.preventDefault();$("app").focus();});
+const legal={
+  privacy:["Privacidad de la demostración",[
+    "La información se codifica en el fragmento situado después de #. Ese fragmento no se incluye en la petición HTTP ordinaria, aunque el navegador y sus extensiones pueden acceder a él.",
+    "Esta página no consulta servicios externos, no almacena datos en una base propia y no utiliza cookies ni almacenamiento local. El proveedor de alojamiento puede tratar datos técnicos de conexión.",
+    "Un enlace completo puede quedar en el historial, portapapeles, aplicaciones o sistemas que lo reciban. No está cifrado, no es anónimo ni prueba la autenticidad del contenido.",
+    "Cuando indicas la fecha de nacimiento, la ficha calcula localmente los años cumplidos. La fecha original no se muestra en la ficha, pero sí forma parte del enlace y puede ser leída. La edad depende del calendario y del reloj del dispositivo; no está verificada.",
+    "Los enlaces HTTPS que el usuario abra voluntariamente pueden dirigirle a sitios externos con sus propias políticas. Usa exclusivamente información ficticia."
+  ]],
+  terms:["Condiciones de la demostración",[
+    "Esta es una prueba de concepto técnica. No es un servicio oficial de identificación médica, no verifica los datos y no debe utilizarse para tomar decisiones clínicas.",
+    "Todos los campos son voluntarios. Es posible conservar la pulsera sin personalizar.",
+    "La grabación, sustitución y borrado físico de la URL en la etiqueta NFC requieren un dispositivo y herramienta compatibles. Limpiar el configurador no borra la etiqueta ni invalida enlaces previamente copiados."
+  ]]
+};
+function showLegal(which){
+  const [title,paras]=legal[which];
+  $("legal-title").textContent=title;
+  $("legal-body").replaceChildren(...paras.map(p=>make("p","",p)));
+  $("legal-dialog").showModal();
+}
+$("privacy-btn").addEventListener("click",()=>showLegal("privacy"));
+$("terms-btn").addEventListener("click",()=>showLegal("terms"));
+// Recalcular al abrir, al recuperar el foco y al pasar a otro día.
+// El contenido de la URL permanece intacto; no se envían solicitudes.
+let ageDateKey = localDateKey();
+$("nacimiento").max = ageDateKey;
+function refreshAgeIfDayChanged(){
+  const nowKey = localDateKey();
+  if(nowKey === ageDateKey) return;
+  ageDateKey = nowKey;
+  $("nacimiento").max = nowKey;
+  if(current.kind === "config") updatePreview();
+  else {
+    const next = parseFragment(window.location.hash);
+    if(next.kind !== current.kind) renderApp();
+    else if(next.kind === "profile"){
+      current=next;renderCard($("viewer-card"),current.data,false);
+    }
+  }
+}
+window.addEventListener("hashchange",()=>{renderApp();refreshAgeIfDayChanged();});
+window.addEventListener("pageshow",()=>{renderApp();refreshAgeIfDayChanged();});
+window.addEventListener("focus",refreshAgeIfDayChanged);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAgeIfDayChanged();});
+setInterval(refreshAgeIfDayChanged,1000);
+renderApp();
+</script>
+</body>
+</html>
